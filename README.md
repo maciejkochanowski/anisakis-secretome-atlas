@@ -110,4 +110,5 @@ published under CC BY 4.0 and are redistributed under the same licence; cite the
 
 ## Citation
 
-See `CITATION.cff`. Please cite both the article and this software.
+See `CITATION.cff`. Please cite both the article and this software
+(all versions: https://doi.org/10.5281/zenodo.24699401; version 1.1.0: https://doi.org/10.5281/zenodo.24699402).
