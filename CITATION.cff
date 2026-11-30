@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this browser or its data, please cite the article and the software."
+title: "Anisakis simplex L3 secretome browser"
+type: software
+version: 1.1.0
+license: MIT
+authors:
+  - family-names: Kochanowski
+    given-names: Maciej
+    orcid: "https://orcid.org/0000-0002-9982-3028"
+    affiliation: "Department of Bacteriology and Bacterial Animal Diseases, National Veterinary Research Institute, Puławy, Poland"
+keywords:
+  - Anisakis simplex
+  - secretome
+  - excretory-secretory proteins
+  - proteomics
+  - allergens
+  - host-parasite interactions
+preferred-citation:
+  type: article
+  title: "Proteomic Profiling and In Silico Characterization of the Secretome of Anisakis simplex Sensu Stricto L3 Larvae"
+  authors:
+    - family-names: Kochanowski
+      given-names: Maciej
+    - family-names: Dąbrowska
+      given-names: Joanna
+    - family-names: Różycki
+      given-names: Mirosław
+    - family-names: Sroka
+      given-names: Jacek
+    - family-names: Karamon
+      given-names: Jacek
+    - family-names: Bełcik
+      given-names: Aneta
+    - family-names: Korpysa-Dzirba
+      given-names: Weronika
+    - family-names: Cencek
+      given-names: Tomasz
+  journal: Pathogens
+  volume: 11
+  issue: 2
+  start: 246
+  year: 2022
+  doi: 10.3390/pathogens11020246

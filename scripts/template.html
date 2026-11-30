@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anisakis simplex L3 secretome browser</title>
+<meta name="description" content="Interactive browser of the 158 excretory-secretory proteins of Anisakis simplex sensu stricto L3 larvae identified by LC-MS/MS (Kochanowski et al. 2022, Pathogens 11(2):246).">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Annotated secretome of Anisakis simplex sensu stricto L3 larvae",
+  "description": "The 158 excretory-secretory proteins of Anisakis simplex (s.s.) L3 larvae identified by LC-MS/MS, with mass spectrometry evidence, sequences, predicted secretion route, extracellular vesicle evidence, allergen and pathogenicity homologies, MEROPS class, essentiality, KEGG pathways, InterPro families, GO terms, homologues in the excretory-secretory products of other nematodes and predicted host interaction partners.",
+  "keywords": ["Anisakis simplex", "secretome", "excretory-secretory proteins", "proteomics", "allergens", "host-parasite interactions"],
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "creator": {"@type": "Person", "name": "Maciej Kochanowski", "identifier": "https://orcid.org/0000-0002-9982-3028"},
+  "citation": "Kochanowski M, Dabrowska J, Rozycki M, Sroka J, Karamon J, Belcik A, Korpysa-Dzirba W, Cencek T. Pathogens. 2022;11(2):246. https://doi.org/10.3390/pathogens11020246",
+  "isBasedOn": ["https://doi.org/10.3390/pathogens11020246", "https://doi.org/10.5281/zenodo.5866515"],
+  "variableMeasured": ["molecular weight", "isoelectric point", "unique peptides", "Mascot score", "emPAI", "sequence coverage"]
+}
+</script>
+<style>
+  :root { --ink:#161616; --mid:#555; --light:#8d8d8d; --rule:#d8d8d8; --wash:#f5f5f3; --accent:#2b5c8a; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Arial, Helvetica, "Liberation Sans", sans-serif; color:var(--ink); font-size:14px; line-height:1.45; background:#fff; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .page { max-width:1340px; margin:0 auto; padding:0 24px; }
+
+  header { padding:30px 0 20px; border-bottom:2px solid var(--ink); }
+  .kicker { margin:0 0 6px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--mid); }
+  h1 { font-size:28px; line-height:1.15; font-weight:bold; margin:0 0 10px; letter-spacing:-.01em; }
+  .lede { max-width:900px; margin:0; color:#333; font-size:15px; }
+  .facts { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 210px)); gap:14px 22px; margin:20px 0 0; padding:0; }
+  .facts div { padding-left:12px; border-left:2px solid var(--ink); }
+  .facts dt { font-size:26px; font-weight:bold; line-height:1.1; }
+  .facts dd { margin:2px 0 0; font-size:12px; color:var(--mid); max-width:170px; }
+
+  h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; margin:26px 0 10px; color:var(--ink); }
+  h2 span { font-weight:normal; text-transform:none; letter-spacing:0; color:var(--mid); margin-left:8px; }
+
+  .figs { display:grid; grid-template-columns:minmax(260px, 1fr) minmax(260px, 1fr) minmax(380px, 1.45fr); gap:22px; align-items:start; }
+  @media (max-width:1050px) { .figs { grid-template-columns:1fr 1fr; } .figs figure:last-child { grid-column:1 / -1; } }
+  @media (max-width:640px) { .figs { grid-template-columns:1fr; } }
+  figure { margin:0; }
+  figcaption { font-size:12px; color:var(--mid); margin-top:4px; }
+  figcaption b { color:var(--ink); }
+  .figs svg { width:100%; height:auto; display:block; overflow:visible; }
+  .figs svg text { font-family:Arial, Helvetica, sans-serif; font-size:10.5px; fill:#333; }
+  .figs svg .ax { stroke:#333; stroke-width:1; fill:none; shape-rendering:crispEdges; }
+  .figs svg .grid { stroke:#ececec; stroke-width:1; shape-rendering:crispEdges; }
+  .pt { cursor:pointer; }
+  .col { cursor:pointer; }
+  .col:hover rect.hit { fill:#f0f0ee; }
+
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chips button { border:1px solid #b9b9b9; background:#fff; color:var(--ink); padding:5px 10px; font:inherit; font-size:13px; cursor:pointer; border-radius:2px; }
+  .chips button b { margin-right:5px; }
+  .chips button:hover { border-color:var(--ink); }
+  .chips button.inc { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .chips button.exc { border-style:dashed; border-color:var(--ink); color:var(--mid); }
+  .chips button.exc .lab { text-decoration:line-through; }
+  .hint { font-size:12px; color:var(--mid); margin:6px 0 0; }
+  .examples { font-size:13px; margin:10px 0 0; color:var(--mid); }
+  .examples button { border:0; background:none; padding:0; margin:0 0 0 12px; color:var(--accent); font:inherit; cursor:pointer; }
+  .examples button:hover { text-decoration:underline; }
+
+  .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0 10px; }
+  .controls input[type=search] { width:360px; max-width:100%; padding:7px 9px; border:1px solid #b9b9b9; font:inherit; border-radius:2px; }
+  .controls select, .controls button { padding:6px 9px; border:1px solid #b9b9b9; background:#fff; font:inherit; font-size:13px; cursor:pointer; border-radius:2px; color:var(--ink); }
+  .controls button:hover, .controls select:hover { border-color:var(--ink); }
+  .controls label { font-size:13px; }
+  .status { margin-left:auto; font-size:13px; color:var(--mid); }
+  .status b { color:var(--ink); }
+
+  .wrap { overflow-x:auto; border-top:2px solid var(--ink); border-bottom:1px solid var(--ink); }
+  table.main { border-collapse:collapse; width:100%; font-size:13px; }
+  table.main th { text-align:left; font-weight:bold; font-size:12px; padding:7px 8px 6px; border-bottom:1px solid var(--ink); cursor:pointer; white-space:nowrap; user-select:none; vertical-align:bottom; }
+  table.main th.num, table.main td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  table.main th.m, table.main td.m { text-align:center; padding-left:4px; padding-right:4px; }
+  table.main th.m { font-weight:normal; color:#333; }
+  table.main th.first-m, table.main td.first-m { border-left:1px solid var(--rule); }
+  table.main th .arrow { color:var(--accent); }
+  table.main td { padding:5px 8px; border-bottom:1px solid #ebebeb; vertical-align:top; }
+  tr.row { cursor:pointer; }
+  tr.row:hover td { background:var(--wash); }
+  tr.row.sel td { background:#eef2f6; border-bottom-color:#eef2f6; }
+  tr.row.outside td { color:var(--mid); font-style:italic; }
+  td.m svg { vertical-align:-1px; }
+  td.m .let { font-size:11px; font-weight:bold; }
+  td.m .cnt { font-size:12px; font-variant-numeric:tabular-nums; }
+  td .removed { font-size:11px; color:var(--mid); margin-left:6px; white-space:nowrap; }
+
+  tr.detail td { background:#fafaf9; padding:16px 18px 20px; border-bottom:1px solid var(--ink); }
+  .dgrid { display:grid; grid-template-columns:minmax(340px, 480px) 1fr; gap:10px 36px; }
+  @media (max-width:900px) { .dgrid { grid-template-columns:1fr; } }
+  .dgrid h3 { font-size:12px; letter-spacing:.05em; text-transform:uppercase; margin:0 0 6px; color:var(--mid); font-weight:bold; }
+  .dgrid section { margin-bottom:14px; }
+  .dname { font-size:16px; font-weight:bold; margin:0 0 2px; }
+  .dsub { color:var(--mid); margin:0 0 12px; font-size:13px; }
+  table.rep { border-collapse:collapse; font-size:12.5px; width:100%; max-width:440px; }
+  table.rep th, table.rep td { padding:3px 8px; text-align:right; border-bottom:1px solid #e6e6e6; font-variant-numeric:tabular-nums; }
+  table.rep th { font-weight:normal; color:var(--mid); border-bottom:1px solid #999; }
+  table.rep th:first-child, table.rep td:first-child { text-align:left; }
+  .seq { font-family:Consolas, "Liberation Mono", "Courier New", monospace; font-size:12px; line-height:1.5; white-space:pre; background:#fff; border:1px solid var(--rule); padding:8px 10px; max-height:190px; overflow:auto; margin:0; }
+  .seq .n { color:var(--light); }
+  .mini { border:1px solid #b9b9b9; background:#fff; font:inherit; font-size:12px; padding:3px 8px; cursor:pointer; border-radius:2px; margin:6px 6px 0 0; color:var(--ink); }
+  .mini:hover { border-color:var(--ink); }
+  .links { margin:0; padding:0; list-style:none; }
+  .links li { margin:2px 0; }
+  .links .note { color:var(--mid); font-size:12px; }
+  dl.ann { display:grid; grid-template-columns:200px 1fr; gap:5px 14px; margin:0; }
+  @media (max-width:640px) { dl.ann { grid-template-columns:1fr; } }
+  dl.ann dt { color:var(--mid); }
+  dl.ann dd { margin:0; }
+  dl.ann ul { margin:0; padding-left:16px; }
+  dl.ann .none { color:var(--light); }
+  dl.ann .cat { color:var(--mid); font-size:12px; }
+  .more { max-height:150px; overflow:auto; }
+
+  #tip { position:fixed; pointer-events:none; background:#fff; border:1px solid var(--ink); padding:6px 9px; font-size:12px; line-height:1.35; max-width:300px; display:none; z-index:10; box-shadow:0 2px 6px rgba(0,0,0,.12); }
+  #tip b { display:block; }
+  #tip span { color:var(--mid); }
+
+  footer { margin-top:30px; padding:16px 0 40px; color:#333; font-size:13px; }
+  .fgrid { display:grid; grid-template-columns:1.3fr 1fr; gap:10px 40px; }
+  @media (max-width:900px) { .fgrid { grid-template-columns:1fr; } }
+  footer h2 { margin-top:14px; }
+  footer p { margin:5px 0; }
+  code { font-family:Consolas, "Liberation Mono", monospace; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <p class="kicker">Excretory-secretory proteome, LC-MS/MS</p>
+  <h1>Secretome of <i>Anisakis simplex</i> (s.s.) L3 larvae</h1>
+  <p class="lede">An interactive companion to Kochanowski et al. (2022),
+  <a href="https://doi.org/10.3390/pathogens11020246">Pathogens 11(2):246</a>. Every protein identified in the
+  excretory-secretory products of the larvae is shown with its mass spectrometry evidence, sequence, predicted
+  secretion route, allergen and pathogenicity homologies, protease class, essentiality, pathways and predicted host
+  partners, so that questions spanning several annotations can be answered and exported in one step.</p>
+  <dl class="facts" id="facts"></dl>
+</header>
+
+<h2>Overview <span>Dark points and the count on the right follow the current selection. Click a point to open the protein, click a column of panel c to select that combination.</span></h2>
+<div class="figs">
+  <figure><div id="figA"></div><figcaption><b>a</b> Molecular weight against isoelectric point.</figcaption></figure>
+  <figure><div id="figB"></div><figcaption><b>b</b> Abundance rank, mean emPAI over three biological replicates.</figcaption></figure>
+  <figure><div id="figC"></div><figcaption id="capC"></figcaption></figure>
+</div>
+
+<h2>Select proteins</h2>
+<div class="chips" id="chips"></div>
+<p class="hint">Click a category once to require it and a second time to exclude it. A third click clears it. Several accessions pasted into the search box are read as a list.</p>
+<p class="examples">Example queries:<span id="examples"></span></p>
+<div class="controls">
+  <input type="search" id="q" placeholder="Search accession, protein, gene, GO term, pathway, family" aria-label="Search">
+  <select id="nem" aria-label="Homologue in the excretory-secretory products of another nematode"><option value="">Homologue in ES of another nematode: not required</option></select>
+  <label><input type="checkbox" id="pep2"> at least 2 unique peptides in every replicate</label>
+  <button id="reset">Clear selection</button>
+  <span class="status" id="status"></span>
+</div>
+<div class="controls" style="margin-top:0">
+  <button id="csv">Download table (CSV)</button>
+  <button id="fasta">Download sequences (FASTA)</button>
+  <button id="copyacc">Copy accessions</button>
+  <button id="copylink">Copy link to this view</button>
+</div>
+
+<div class="wrap">
+  <table class="main">
+    <thead><tr id="head"></tr></thead>
+    <tbody id="body"></tbody>
+  </table>
+</div>
+
+<footer>
+  <div class="fgrid">
+    <div>
+      <h2>Source and methods</h2>
+      <p>Annotations are taken from Supplementary File S1 and Tables 4 and 5 of the article (CC BY 4.0). Homology-based
+      annotations (extracellular vesicles, MEROPS, DEG, excretory-secretory products of other nematodes) use the cut-off
+      stated in the article: BLASTP e-value at most 1e-5 and similarity at least 70%. Secretion was predicted with
+      OutCyte 1.0; its classical (signal peptide or transmembrane) and unconventional (UPS) predictions are shown
+      separately, as in the article. Host interaction partners are HPIDB 3.0 predictions against the human and Atlantic
+      herring proteomes. All functional annotations are computational and need experimental confirmation.</p>
+      <p id="extnote"></p>
+      <p>The table is rebuilt from the supplementary file by a script whose tests check every count reported in the
+      article. Where the supplementary file and the article text differ, this browser follows the supplementary file;
+      the differences are listed in the repository README.</p>
+    </div>
+    <div>
+      <h2>How to cite</h2>
+      <p>Kochanowski M, Dąbrowska J, Różycki M, Sroka J, Karamon J, Bełcik A, Korpysa-Dzirba W, Cencek T. Proteomic
+      profiling and in silico characterization of the secretome of <i>Anisakis simplex</i> sensu stricto L3 larvae.
+      Pathogens. 2022;11(2):246. <a href="https://doi.org/10.3390/pathogens11020246">doi:10.3390/pathogens11020246</a></p>
+      <p>Kochanowski M. Anisakis simplex L3 secretome browser, version 1.1.0. <span id="swdoi">Zenodo.</span></p>
+      <h2>Data</h2>
+      <p>Raw mass spectrometry data: <a href="https://doi.org/10.5281/zenodo.5866515">doi:10.5281/zenodo.5866515</a>.
+      The joined table, the sequences and the build script are in the repository. Code under the MIT licence, data
+      under CC BY 4.0.</p>
+    </div>
+  </div>
+</footer>
+</div>
+<div id="tip"></div>
+
+<script>
+const DATA = /*__DATA__*/[];
+
+/* ---------- categories ---------- */
+const CATS = [
+  { key:"allergen", label:"Allergen evidence", short:"Allergen", tip:"WHO/IUIS allergen, or FARRP AllergenOnline match confirmed by AllerCatPro", test:p => !!p.allergen },
+  { key:"path", label:"Pathogenicity-related", short:"Pathog.", tip:"Homologue in ProtVirDB, VICTORS or VFDB", test:p => !!p.pathogenicity },
+  { key:"prot", label:"Protease", short:"MEROPS", tip:"MEROPS: P protease, I protease inhibitor", test:p => p.merops_kind === "Protease" },
+  { key:"inh", label:"Protease inhibitor", test:p => p.merops_kind === "Protease inhibitor" },
+  { key:"ess", label:"Essential (DEG)", short:"Essential", tip:"Homologue of an essential protein in the Database of Essential Genes", test:p => !!p.essential_deg },
+  { key:"ev", label:"EV evidence", short:"EV", tip:"Reported in Anisakis extracellular vesicles, or homologue of an EV protein of another nematode", test:p => !!p.ev },
+  { key:"sp", label:"Signal peptide", short:"Signal pept.", tip:"OutCyte: classical secretion with signal peptide", test:p => p.outcyte_classical === "Signal peptide" },
+  { key:"ups", label:"Unconventional secretion", short:"UPS", tip:"OutCyte: unconventional protein secretion", test:p => p.outcyte_ups === true },
+  { key:"hum", label:"Predicted human partners", short:"Human", tip:"Number of predicted interaction partners in the human proteome (HPIDB 3.0)", test:p => p.hpi_human_n > 0 },
+  { key:"her", label:"Predicted herring partners", short:"Herring", tip:"Number of predicted interaction partners in the Atlantic herring proteome (HPIDB 3.0)", test:p => p.hpi_herring_n > 0 },
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.key, c]));
+const UPSET_SETS = ["ess", "ev", "prot", "allergen", "hum", "path", "inh"];
+
+const EXAMPLES = [
+  { label:"allergen-like proteins with a signal peptide", inc:["allergen", "sp"] },
+  { label:"essential proteases without a predicted human partner", inc:["ess", "prot"], exc:["hum"] },
+  { label:"pathogenicity-related proteins with EV evidence", inc:["path", "ev"] },
+  { label:"protease inhibitors with a signal peptide", inc:["inh", "sp"] },
+  { label:"proteins shared with Toxocara canis ES", nem:"Toxocara canis larvae" },
+];
+
+const DOT = '<svg width="9" height="9" aria-label="yes"><circle cx="4.5" cy="4.5" r="3.6" fill="#161616"/></svg>';
+const COLS = [
+  { key:"accession", label:"UniProt", val:p => p.accession },
+  { key:"protein_name", label:"Protein", val:p => p.protein_name },
+  { key:"length", label:"Length", num:true, val:p => p.length, tip:"Sequence length (amino acids)" },
+  { key:"mw_kda", label:"MW (kDa)", num:true, val:p => p.mw_kda },
+  { key:"pi", label:"pI", num:true, val:p => p.pi },
+  { key:"unique_peptides_min", label:"Unique pept.", num:true, val:p => p.unique_peptides_min, tip:"Smallest number of unique peptides among the three biological replicates" },
+  { key:"empai_mean", label:"emPAI", num:true, val:p => p.empai_mean, tip:"Mean emPAI over the three biological replicates" },
+  { key:"m_allergen", m:"allergen", val:p => p.allergen_who_iuis ? 2 : (p.allergen ? 1 : 0), cell:p => p.allergen_who_iuis ? '<span class="let">IUIS</span>' : (p.allergen ? DOT : "") },
+  { key:"m_path", m:"path", val:p => p.pathogenicity ? 1 : 0, cell:p => p.pathogenicity ? DOT : "" },
+  { key:"m_merops", m:"prot", val:p => p.merops_kind === "Protease" ? 2 : (p.merops_kind ? 1 : 0), cell:p => p.merops_kind ? `<span class="let">${p.merops_kind === "Protease" ? "P" : "I"}</span>` : "" },
+  { key:"m_ess", m:"ess", val:p => p.essential_deg ? 1 : 0, cell:p => p.essential_deg ? DOT : "" },
+  { key:"m_ev", m:"ev", val:p => p.ev ? 1 : 0, cell:p => p.ev ? DOT : "" },
+  { key:"m_sp", m:"sp", val:p => p.outcyte_classical === "Signal peptide" ? 1 : 0, cell:p => p.outcyte_classical === "Signal peptide" ? DOT : "" },
+  { key:"m_ups", m:"ups", val:p => p.outcyte_ups ? 1 : 0, cell:p => p.outcyte_ups ? DOT : "" },
+  { key:"m_hum", m:"hum", val:p => p.hpi_human_n, cell:p => p.hpi_human_n ? `<span class="cnt">${p.hpi_human_n}</span>` : "" },
+  { key:"m_her", m:"her", val:p => p.hpi_herring_n, cell:p => p.hpi_herring_n ? `<span class="cnt">${p.hpi_herring_n}</span>` : "" },
+];
+const COL = Object.fromEntries(COLS.map(c => [c.key, c]));
+const BY_ACC = Object.fromEntries(DATA.map(p => [p.accession, p]));
+
+/* ---------- state ---------- */
+const state = { q:"", inc:new Set(), exc:new Set(), nem:"", pep2:false, sort:"empai_mean", dir:-1, open:null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const ext = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+const uniprotUrl = p => p.uniprot_active ? `https://www.uniprot.org/uniprotkb/${p.accession}/entry` : `https://www.uniprot.org/uniparc/${p.uniparc}/entry`;
+
+DATA.forEach(p => {
+  p._h = [p.accession, p.protein_name, p.gene, p.go_terms, p.kegg, p.families, p.enzyme_names, p.merops, p.allergen,
+    p.pathogenicity, p.ev, (p.wbparasite || []).join(" ")].join(" ").toLowerCase();
+});
+
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  state.q = h.get("q") || "";
+  state.inc = new Set((h.get("in") || "").split(",").filter(k => CAT[k]));
+  state.exc = new Set((h.get("ex") || "").split(",").filter(k => CAT[k]));
+  state.nem = h.get("nem") || "";
+  state.pep2 = h.get("pep") === "2";
+  if (COL[h.get("s")]) { state.sort = h.get("s"); state.dir = h.get("d") === "a" ? 1 : -1; }
+  state.open = BY_ACC[h.get("p")] ? h.get("p") : null;
+}
+function writeHash() {
+  const h = new URLSearchParams();
+  if (state.q) h.set("q", state.q);
+  if (state.inc.size) h.set("in", [...state.inc].join(","));
+  if (state.exc.size) h.set("ex", [...state.exc].join(","));
+  if (state.nem) h.set("nem", state.nem);
+  if (state.pep2) h.set("pep", "2");
+  if (state.sort !== "empai_mean" || state.dir !== -1) { h.set("s", state.sort); h.set("d", state.dir > 0 ? "a" : "d"); }
+  if (state.open) h.set("p", state.open);
+  const s = h.toString();
+  history.replaceState(null, "", s ? "#" + s : location.pathname + location.search);
+}
+
+function filtered() {
+  const words = state.q.trim().toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  // several accessions pasted together are treated as a list
+  const list = words.length > 1 && words.every(w => BY_ACC[w.toUpperCase()]) ? new Set(words.map(w => w.toUpperCase())) : null;
+  return DATA.filter(p =>
+    (list ? list.has(p.accession) : words.every(w => p._h.includes(w))) &&
+    [...state.inc].every(k => CAT[k].test(p)) &&
+    [...state.exc].every(k => !CAT[k].test(p)) &&
+    (!state.nem || (p.nematode_es || "").includes(state.nem)) &&
+    (!state.pep2 || p.unique_peptides_min >= 2));
+}
+const anyFilter = () => state.q.trim() || state.inc.size || state.exc.size || state.nem || state.pep2;
+
+/* ---------- figures ---------- */
+function ptAttrs(p, hit) {
+  const open = state.open === p.accession;
+  if (open) return `r="5" fill="#2b5c8a" stroke="#fff" stroke-width="1.2"`;
+  return hit ? `r="3.1" fill="#161616" fill-opacity=".72"` : `r="2.6" fill="#cdcdcd"`;
+}
+function scatter(el, o, hits) {
+  const W = 360, H = 262, m = { l:46, r:12, t:10, b:38 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const sx = v => m.l + (o.xf(v) - o.xf(o.xd[0])) / (o.xf(o.xd[1]) - o.xf(o.xd[0])) * iw;
+  const sy = v => m.t + ih - (o.yf(v) - o.yf(o.yd[0])) / (o.yf(o.yd[1]) - o.yf(o.yd[0])) * ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">`;
+  o.yt.forEach(t => { s += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${sy(t)}" y2="${sy(t)}"/>`; });
+  s += `<path class="ax" d="M${m.l} ${m.t}V${m.t + ih}H${W - m.r}"/>`;
+  o.xt.forEach(t => { s += `<line class="ax" x1="${sx(t)}" x2="${sx(t)}" y1="${m.t + ih}" y2="${m.t + ih + 4}"/><text x="${sx(t)}" y="${m.t + ih + 15}" text-anchor="middle">${t}</text>`; });
+  o.yt.forEach(t => { s += `<line class="ax" x1="${m.l - 4}" x2="${m.l}" y1="${sy(t)}" y2="${sy(t)}"/><text x="${m.l - 7}" y="${sy(t) + 3.5}" text-anchor="end">${t}</text>`; });
+  s += `<text x="${m.l + iw / 2}" y="${H - 6}" text-anchor="middle">${o.xl}</text>`;
+  s += `<text transform="translate(11 ${m.t + ih / 2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+  const pts = o.rows.map(r => ({ r, hit:hits.has(r.p.accession), open:state.open === r.p.accession }))
+    .sort((a, b) => (a.open - b.open) || (a.hit - b.hit));
+  pts.forEach(({ r, hit }) => { s += `<circle class="pt" data-a="${r.p.accession}" cx="${sx(r.x).toFixed(1)}" cy="${sy(r.y).toFixed(1)}" ${ptAttrs(r.p, hit)}/>`; });
+  if (state.open && BY_ACC[state.open]) {
+    const r = o.rows.find(r => r.p.accession === state.open);
+    if (r) {
+      const x = sx(r.x), y = sy(r.y), right = x < m.l + iw * 0.6;
+      s += `<text x="${right ? x + 8 : x - 8}" y="${y - 7}" text-anchor="${right ? "start" : "end"}" style="fill:#2b5c8a;font-weight:bold">${esc(state.open)}</text>`;
+    }
+  }
+  el.innerHTML = s + "</svg>";
+}
+const RANKED = [...DATA].sort((a, b) => b.empai_mean - a.empai_mean).map((p, i) => ({ p, x:i + 1, y:p.empai_mean }));
+const MAP2D = DATA.map(p => ({ p, x:p.pi, y:p.mw_kda }));
+const lin = v => v, log = v => Math.log10(v);
+
+/* UpSet-style intersections of seven functional categories */
+const UPSET = (() => {
+  const counts = new Map();
+  let none = 0;
+  DATA.forEach(p => {
+    let mask = 0;
+    UPSET_SETS.forEach((k, i) => { if (CAT[k].test(p)) mask |= 1 << i; });
+    if (!mask) { none++; return; }
+    counts.set(mask, (counts.get(mask) || 0) + 1);
+  });
+  const all = [...counts].map(([mask, n]) => ({ mask, n })).sort((a, b) => b.n - a.n || a.mask - b.mask);
+  const shown = all.slice(0, 15);
+  return { all, shown, none, rest:all.slice(15) };
+})();
+function upsetActive() {
+  if (state.q.trim() || state.nem || state.pep2) return null;
+  const other = [...state.inc, ...state.exc].some(k => !UPSET_SETS.includes(k));
+  if (other || state.inc.size + state.exc.size !== UPSET_SETS.length) return null;
+  let mask = 0; UPSET_SETS.forEach((k, i) => { if (state.inc.has(k)) mask |= 1 << i; });
+  return mask;
+}
+function upset(el) {
+  const sets = UPSET_SETS, cols = UPSET.shown, cw = 24, lw = 178, barH = 92, rh = 17, top = 14;
+  const W = lw + cols.length * cw + 8, H = top + barH + 10 + sets.length * rh + 4;
+  const max = cols[0].n, active = upsetActive();
+  const totals = sets.map(k => DATA.filter(CAT[k].test).length);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Number of proteins in each combination of functional categories">`;
+  sets.forEach((k, i) => {
+    const y = top + barH + 10 + i * rh;
+    if (i % 2 === 0) s += `<rect x="0" y="${y}" width="${W}" height="${rh}" fill="#f5f5f3"/>`;
+    s += `<text x="${lw - 34}" y="${y + rh / 2 + 3.5}" text-anchor="end">${esc(CAT[k].label)}</text>`;
+    s += `<text x="${lw - 10}" y="${y + rh / 2 + 3.5}" text-anchor="end" style="fill:#8d8d8d">${totals[i]}</text>`;
+  });
+  s += `<text x="${lw - 10}" y="${top + barH + 4}" text-anchor="end" style="fill:#8d8d8d">total</text>`;
+  cols.forEach((c, j) => {
+    const x = lw + j * cw, cx = x + cw / 2, h = c.n / max * (barH - 14), on = active === c.mask;
+    const col = on ? "#2b5c8a" : "#161616";
+    s += `<g class="col" data-mask="${c.mask}"><rect class="hit" x="${x}" y="0" width="${cw}" height="${H}" fill="transparent"/>`;
+    s += `<rect x="${x + 5}" y="${top + barH - h}" width="${cw - 10}" height="${h}" fill="${col}"/>`;
+    s += `<text x="${cx}" y="${top + barH - h - 4}" text-anchor="middle"${on ? ' style="fill:#2b5c8a;font-weight:bold"' : ""}>${c.n}</text>`;
+    const member = sets.map((_, i) => (c.mask >> i) & 1);
+    const first = member.indexOf(1), last = member.lastIndexOf(1);
+    const y0 = top + barH + 10;
+    if (last > first) s += `<line x1="${cx}" x2="${cx}" y1="${y0 + first * rh + rh / 2}" y2="${y0 + last * rh + rh / 2}" stroke="${col}" stroke-width="1.6"/>`;
+    member.forEach((b, i) => { s += `<circle cx="${cx}" cy="${y0 + i * rh + rh / 2}" r="${b ? 4.2 : 2.4}" fill="${b ? col : "#d2d2d2"}"/>`; });
+    s += "</g>";
+  });
+  s += `<line class="ax" x1="${lw}" x2="${W - 8}" y1="${top + barH}" y2="${top + barH}"/>`;
+  el.innerHTML = s + "</svg>";
+  el.style.maxWidth = (W * 1.25) + "px";
+}
+
+function drawFigures(hits) {
+  scatter($("figA"), { rows:MAP2D, xf:lin, yf:log, xd:[3.7, 10.2], yd:[3.2, 1000], xt:[4, 5, 6, 7, 8, 9, 10], yt:[5, 10, 20, 50, 100, 200, 500],
+    xl:"Isoelectric point", yl:"Molecular weight (kDa)", aria:"Molecular weight against isoelectric point of the 158 proteins" }, hits);
+  scatter($("figB"), { rows:RANKED, xf:lin, yf:log, xd:[-3, 162], yd:[0.015, 6], xt:[1, 40, 80, 120, 158], yt:[0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5],
+    xl:"Abundance rank", yl:"emPAI", aria:"emPAI of the 158 proteins ordered by abundance rank" }, hits);
+  upset($("figC"));
+}
+
+/* ---------- table ---------- */
+function seqBlock(seq) {
+  const out = [];
+  for (let i = 0; i < seq.length; i += 50) {
+    const groups = [];
+    for (let j = i; j < Math.min(i + 50, seq.length); j += 10) groups.push(seq.slice(j, j + 10));
+    out.push(`<span class="n">${String(i + 1).padStart(5)}</span>  ${groups.join(" ")}`);
+  }
+  return out.join("\n");
+}
+const fastaOf = p => `>${p.accession} ${p.protein_name} OS=Anisakis simplex OX=6269\n${p.sequence.replace(/(.{60})/g, "$1\n").trim()}\n`;
+const ul = items => items.length ? "<ul>" + items.map(x => `<li>${x}</li>`).join("") + "</ul>" : '<span class="none">none</span>';
+const plain = s => s ? esc(s) : '<span class="none">none</span>';
+const split = s => (s || "").split(" | ").filter(Boolean);
+const GOCAT = { P:"biological process", F:"molecular function", C:"cellular component" };
+
+function detail(p) {
+  const reps = (p.replicates || []).map(r => `<tr><td>Replicate ${r[0]}</td><td>${r[1]}</td><td>${(r[2] * 100).toFixed(0)}%</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("");
+  const links = [];
+  if (p.uniprot_active) links.push(`<li>${ext(`https://www.uniprot.org/uniprotkb/${p.accession}/entry`, "UniProtKB " + p.accession)}</li>`);
+  else links.push(`<li>${ext(`https://www.uniprot.org/uniparc/${p.uniparc}/entry`, "UniParc " + p.uniparc)} <span class="note">The UniProtKB entry ${esc(p.accession)} cited in the article has been removed from UniProtKB (not part of a reference proteome); ${ext(`https://www.uniprot.org/uniprotkb/${p.accession}/history`, "entry history")}.</span></li>`);
+  (p.wbparasite || []).forEach(g => links.push(`<li>${ext(`https://parasite.wormbase.org/Anisakis_simplex_prjeb496/Gene/Summary?g=${g}`, "WormBase ParaSite " + g)}</li>`));
+  if (p.alphafold) links.push(`<li>${ext(`https://alphafold.ebi.ac.uk/entry/${p.accession}`, "AlphaFold DB " + p.alphafold)} <span class="note">predicted structure, mean pLDDT ${p.plddt.toFixed(1)}</span></li>`);
+  else links.push(`<li><span class="note">No AlphaFold DB model for this accession.</span></li>`);
+
+  const go = (p.go_s || []).map(g => `${ext(`https://www.ebi.ac.uk/QuickGO/term/${g[1]}`, g[2])} <span class="cat">${GOCAT[g[0]] || ""}</span>`);
+  const kegg = (p.kegg_s || []).map(k => ext(`https://www.kegg.jp/pathway/${k[0]}`, k[1]));
+  const fam = (p.families_s || []).map(f => `${ext(`https://www.ebi.ac.uk/interpro/entry/InterPro/${f[0]}/`, f[1])} <span class="cat">${f[0]}</span>`);
+  const partner = arr => (arr || []).map(h => `${ext(`https://www.uniprot.org/uniprotkb/${h[0]}/entry`, h[0])} ${esc(h[1])} <span class="cat">${esc(h[2])}</span>`);
+  const secretion = [p.outcyte_classical === "Signal peptide" ? "classical, signal peptide" : (p.outcyte_classical === "Transmembrane" ? "transmembrane" : "no signal peptide"),
+    p.outcyte_ups ? "unconventional secretion predicted" : "unconventional secretion not predicted"].join("; ");
+  const ann = [
+    ["Secretion (OutCyte 1.0)", esc(secretion)],
+    ["Allergen evidence", ul(split(p.allergen).map(esc))],
+    ["Pathogenicity-related homologues", ul(split(p.pathogenicity).map(esc))],
+    ["MEROPS", plain(p.merops)],
+    ["Essential protein (DEG)", plain(p.essential_deg)],
+    ["Extracellular vesicles", ul(split(p.ev).map(esc))],
+    ["Homologues in ES of other nematodes", ul(split(p.nematode_es).map(esc))],
+    ["Enzyme", p.enzyme_codes ? esc(`${p.enzyme_codes} ${p.enzyme_names || ""}`) : '<span class="none">none</span>'],
+    ["KEGG pathways", ul(kegg)],
+    ["InterPro families", ul(fam)],
+    [`GO terms (${(p.go_s || []).length})`, `<div class="more">${ul(go)}</div>`],
+    [`Predicted human partners (${p.hpi_human_n})`, `<div class="more">${ul(partner(p.hpi_human_s))}</div>`],
+    [`Predicted herring partners (${p.hpi_herring_n})`, `<div class="more">${ul(partner(p.hpi_herring_s))}</div>`],
+  ];
+  return `<div class="dgrid">
+    <div>
+      <p class="dname">${esc(p.protein_name)}</p>
+      <p class="dsub">${esc(p.accession)}${p.gene ? ", gene " + esc(p.gene) : ""}, ${p.length} aa, ${p.mw_kda.toFixed(1)} kDa, pI ${p.pi.toFixed(2)}</p>
+      <section><h3>Mass spectrometry evidence</h3>
+        <table class="rep"><thead><tr><th></th><th>Unique peptides</th><th>Coverage</th><th>Mascot score</th><th>emPAI</th></tr></thead><tbody>${reps}</tbody></table>
+      </section>
+      <section><h3>Sequence</h3>
+        <pre class="seq">${seqBlock(p.sequence)}</pre>
+        <button class="mini" data-act="copyfasta" data-a="${esc(p.accession)}">Copy FASTA</button><button class="mini" data-act="copylinkp" data-a="${esc(p.accession)}">Copy link to this protein</button>
+      </section>
+      <section><h3>External records</h3><ul class="links">${links.join("")}</ul></section>
+    </div>
+    <div><h3>Annotation</h3>
+      <dl class="ann">${ann.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    </div>
+  </div>`;
+}
+
+function rowHtml(p, outside) {
+  const cells = COLS.map((c, i) => {
+    if (c.m) return `<td class="m${COLS[i - 1].m ? "" : " first-m"}">${c.cell(p)}</td>`;
+    if (c.key === "accession") return `<td>${ext(uniprotUrl(p), p.accession)}</td>`;
+    if (c.key === "protein_name") return `<td>${esc(p.protein_name)}${outside ? ' <span class="removed">outside the current selection</span>' : ""}</td>`;
+    const v = c.val(p);
+    const t = c.key === "mw_kda" ? v.toFixed(1) : c.key === "pi" || c.key === "empai_mean" ? v.toFixed(2) : v;
+    return `<td class="num">${t}</td>`;
+  }).join("");
+  const sel = state.open === p.accession;
+  let h = `<tr class="row${sel ? " sel" : ""}${outside ? " outside" : ""}" data-a="${esc(p.accession)}" tabindex="0">${cells}</tr>`;
+  if (sel) h += `<tr class="detail"><td colspan="${COLS.length}">${detail(p)}</td></tr>`;
+  return h;
+}
+
+let SHOWN = [];
+function render(scrollToOpen) {
+  const rows = filtered();
+  const c = COL[state.sort], d = state.dir;
+  rows.sort((a, b) => {
+    const x = c.val(a), y = c.val(b);
+    const r = typeof x === "number" ? x - y : String(x).localeCompare(String(y));
+    return r * d || b.empai_mean - a.empai_mean;
+  });
+  SHOWN = rows;
+  const hits = new Set(rows.map(p => p.accession));
+
+  $("head").innerHTML = COLS.map((c, i) => {
+    const cat = c.m ? CAT[c.m] : null;
+    const arrow = state.sort === c.key ? ` <span class="arrow">${state.dir > 0 ? "▲" : "▼"}</span>` : "";
+    const cls = [c.num ? "num" : "", c.m ? "m" : "", c.m && !COLS[i - 1].m ? "first-m" : ""].join(" ").trim();
+    return `<th class="${cls}" data-k="${c.key}" title="${esc(cat ? cat.tip : (c.tip || ""))}">${cat ? cat.short : c.label}${arrow}</th>`;
+  }).join("");
+
+  let body = "";
+  if (state.open && !hits.has(state.open)) body += rowHtml(BY_ACC[state.open], true);
+  body += rows.map(p => rowHtml(p, false)).join("");
+  if (!rows.length) body += `<tr><td colspan="${COLS.length}" style="padding:18px 8px;color:#555">No protein matches this selection.</td></tr>`;
+  $("body").innerHTML = body;
+
+  $("chips").innerHTML = CATS.map(c => {
+    const st = state.inc.has(c.key) ? "inc" : state.exc.has(c.key) ? "exc" : "";
+    const pre = st === "exc" ? "not " : "";
+    return `<button class="${st}" data-c="${c.key}" aria-pressed="${st ? "true" : "false"}" title="${esc(c.tip || c.label)}"><b>${DATA.filter(c.test).length}</b>${pre}<span class="lab">${c.label}</span></button>`;
+  }).join("");
+  $("status").innerHTML = `<b>${rows.length}</b> of ${DATA.length} proteins`;
+  $("q").value = state.q; $("nem").value = state.nem; $("pep2").checked = state.pep2;
+
+  drawFigures(anyFilter() ? hits : new Set(DATA.map(p => p.accession)));
+  writeHash();
+  if (scrollToOpen && state.open) {
+    const tr = document.querySelector(`tr.row[data-a="${state.open}"]`);
+    if (tr) tr.scrollIntoView({ block:"start", behavior:"smooth" });
+  }
+}
+
+/* ---------- helpers ---------- */
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function copy(text, btn) {
+  const done = () => { if (!btn) return; const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => { btn.textContent = t; }, 1200); };
+  const fallback = () => {
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } finally { ta.remove(); }
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+}
+const CSV_COLS = [["accession", "UniProt accession"], ["protein_name", "Protein name"], ["gene", "Gene"], ["length", "Length (aa)"],
+  ["mw_kda", "MW (kDa)"], ["pi", "pI"], ["unique_peptides_min", "Unique peptides (min of 3 replicates)"], ["mascot_score_mean", "Mascot score (mean)"],
+  ["empai_mean", "emPAI (mean)"], ["outcyte_classical", "OutCyte classical prediction"], ["outcyte_ups", "OutCyte UPS prediction"], ["ev", "EV evidence"],
+  ["allergen", "Allergen evidence"], ["pathogenicity", "Pathogenicity-related homologues"], ["merops", "MEROPS"], ["essential_deg", "Essential (DEG)"],
+  ["kegg", "KEGG pathways"], ["families", "InterPro families"], ["enzyme_class", "Enzyme class"], ["nematode_es", "Homologues in other nematode ES"],
+  ["hpi_human_n", "Predicted human partners"], ["hpi_herring_n", "Predicted herring partners"], ["uniprot_status", "UniProtKB entry"],
+  ["uniparc", "UniParc"], ["wbparasite_genes", "WormBase ParaSite gene"], ["alphafold", "AlphaFold DB model"], ["plddt", "AlphaFold mean pLDDT"]];
+function toCsv(rows) {
+  const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return [CSV_COLS.map(c => q(c[1])).join(",")].concat(rows.map(p => CSV_COLS.map(c => q(p[c[0]])).join(","))).join("\n") + "\n";
+}
+function openProtein(acc, scroll) { state.open = state.open === acc ? null : acc; render(scroll); }
+function clearSelection() { Object.assign(state, { q:"", nem:"", pep2:false }); state.inc.clear(); state.exc.clear(); }
+
+/* ---------- events ---------- */
+$("head").addEventListener("click", e => {
+  const th = e.target.closest("th"); if (!th) return;
+  const k = th.dataset.k;
+  if (state.sort === k) state.dir *= -1; else { state.sort = k; state.dir = (COL[k].num || COL[k].m) ? -1 : 1; }
+  render();
+});
+$("body").addEventListener("click", e => {
+  const act = e.target.closest("[data-act]");
+  if (act) {
+    const p = BY_ACC[act.dataset.a];
+    if (act.dataset.act === "copyfasta") copy(fastaOf(p), act);
+    if (act.dataset.act === "copylinkp") copy(location.href.split("#")[0] + "#p=" + p.accession, act);
+    return;
+  }
+  if (e.target.closest("a") || e.target.closest("tr.detail")) return;
+  const tr = e.target.closest("tr.row"); if (tr) openProtein(tr.dataset.a, false);
+});
+$("body").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const tr = e.target.closest("tr.row"); if (tr && e.target === tr) openProtein(tr.dataset.a, false);
+});
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const k = b.dataset.c;
+  if (state.inc.has(k)) { state.inc.delete(k); state.exc.add(k); }
+  else if (state.exc.has(k)) state.exc.delete(k);
+  else state.inc.add(k);
+  render();
+});
+$("examples").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const ex = EXAMPLES[+b.dataset.i];
+  clearSelection();
+  (ex.inc || []).forEach(k => state.inc.add(k)); (ex.exc || []).forEach(k => state.exc.add(k));
+  state.nem = ex.nem || ""; state.open = null;
+  render();
+});
+$("q").addEventListener("input", e => { state.q = e.target.value; const pos = e.target.selectionStart; render(); e.target.setSelectionRange(pos, pos); });
+$("nem").addEventListener("change", e => { state.nem = e.target.value; render(); });
+$("pep2").addEventListener("change", e => { state.pep2 = e.target.checked; render(); });
+$("reset").addEventListener("click", () => { clearSelection(); state.open = null; render(); });
+$("csv").addEventListener("click", () => download("anisakis_secretome_selection.csv", toCsv(SHOWN), "text/csv"));
+$("fasta").addEventListener("click", () => download("anisakis_secretome_selection.fasta", SHOWN.map(fastaOf).join(""), "text/plain"));
+$("copyacc").addEventListener("click", e => copy(SHOWN.map(p => p.accession).join("\n"), e.target));
+$("copylink").addEventListener("click", e => copy(location.href, e.target));
+
+const tip = $("tip");
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(e.clientX + 14, window.innerWidth - w - 8) + "px";
+  tip.style.top = (e.clientY + 16 + h > window.innerHeight ? e.clientY - h - 10 : e.clientY + 16) + "px";
+}
+document.querySelector(".figs").addEventListener("mousemove", e => {
+  const pt = e.target.closest(".pt"), col = e.target.closest(".col");
+  if (pt) {
+    const p = BY_ACC[pt.dataset.a];
+    showTip(e, `<b>${esc(p.protein_name)}</b><span>${esc(p.accession)}, ${p.mw_kda.toFixed(1)} kDa, pI ${p.pi.toFixed(2)}, emPAI ${p.empai_mean.toFixed(2)}</span>`);
+  } else if (col) {
+    const mask = +col.dataset.mask, n = UPSET.all.find(c => c.mask === mask).n;
+    const names = UPSET_SETS.filter((_, i) => (mask >> i) & 1).map(k => CAT[k].label);
+    showTip(e, `<b>${n} ${n === 1 ? "protein" : "proteins"}</b><span>${esc(names.join(" + "))}, and none of the other categories in this panel</span>`);
+  } else tip.style.display = "none";
+});
+document.querySelector(".figs").addEventListener("mouseleave", () => { tip.style.display = "none"; });
+document.querySelector(".figs").addEventListener("click", e => {
+  const pt = e.target.closest(".pt"), col = e.target.closest(".col");
+  if (pt) { state.open = pt.dataset.a; render(true); }
+  else if (col) {
+    const mask = +col.dataset.mask;
+    if (upsetActive() === mask) { clearSelection(); }
+    else {
+      clearSelection();
+      UPSET_SETS.forEach((k, i) => { ((mask >> i) & 1 ? state.inc : state.exc).add(k); });
+    }
+    state.open = null; render();
+  }
+});
+window.addEventListener("hashchange", () => { readHash(); render(); });
+
+/* ---------- static parts ---------- */
+(function init() {
+  const species = [...new Set(DATA.flatMap(p => split(p.nematode_es).map(s => s.split(" (")[0])))].sort();
+  species.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = "Homologue in ES of " + s; $("nem").appendChild(o); });
+  $("examples").innerHTML = EXAMPLES.map((x, i) => `<button data-i="${i}">${esc(x.label)}</button>`).join("");
+  const models = DATA.filter(p => p.alphafold).length, removed = DATA.filter(p => !p.uniprot_active).length;
+  $("facts").innerHTML = [
+    [DATA.length, "proteins identified in all three biological replicates"],
+    [14, "annotation types per protein, searchable together"],
+    [DATA.length, "protein sequences with FASTA export"],
+    [models, "predicted structures linked in AlphaFold DB"],
+  ].map(([n, t]) => `<div><dt>${n}</dt><dd>${t}</dd></div>`).join("");
+  const shownN = UPSET.shown.reduce((a, c) => a + c.n, 0), restN = UPSET.rest.reduce((a, c) => a + c.n, 0);
+  $("capC").innerHTML = `<b>c</b> Proteins in each combination of seven functional categories. The ${UPSET.shown.length} largest combinations are shown (${shownN} proteins)` +
+    (UPSET.rest.length ? `; ${UPSET.rest.length} further combinations hold ${restN} proteins` : "") + ` and ${UPSET.none} proteins fall in none of the seven.`;
+  $("extnote").innerHTML = `Sequences were taken from UniParc and checked against the molecular weights reported in the article. ` +
+    `${removed} of the ${DATA.length} UniProtKB entries cited in the article have since been removed from UniProtKB because the proteome is not a reference proteome; ` +
+    `for these the browser links to the archived UniParc record. Links to WormBase ParaSite and AlphaFold DB were retrieved on ${esc(DATA[0].retrieved)}.`;
+  readHash();
+  render(!!state.open);
+})();
+</script>
+</body>
+</html>

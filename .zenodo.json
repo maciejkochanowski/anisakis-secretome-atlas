@@ -1,0 +1,19 @@
+{
+  "title": "Anisakis simplex L3 secretome browser",
+  "upload_type": "software",
+  "version": "1.1.0",
+  "description": "Single-page interactive browser of the 158 excretory-secretory proteins of Anisakis simplex sensu stricto L3 larvae identified by LC-MS/MS in Kochanowski et al. (2022), Pathogens 11(2):246. The 20 supplementary sheets and the article tables are joined into one row per protein (mass spectrometry evidence per replicate, sequence, secretion route, extracellular vesicle evidence, allergen evidence, pathogenicity-related homologues, MEROPS, essential proteins, KEGG, InterPro, GO, homologues in ES products of other nematodes, predicted human and herring interaction partners) and linked to UniProtKB or UniParc, WormBase ParaSite and AlphaFold DB. Proteins can be selected by any combination of annotations and exported as CSV or FASTA. The build script reproduces the table from the published supplementary file and its tests check the counts reported in the article.",
+  "creators": [
+    {
+      "name": "Kochanowski, Maciej",
+      "orcid": "0000-0002-9982-3028",
+      "affiliation": "Department of Bacteriology and Bacterial Animal Diseases, National Veterinary Research Institute, Puławy, Poland"
+    }
+  ],
+  "license": "MIT",
+  "keywords": ["Anisakis simplex", "secretome", "excretory-secretory proteins", "proteomics", "allergens", "host-parasite interactions"],
+  "related_identifiers": [
+    {"identifier": "10.3390/pathogens11020246", "relation": "isSupplementTo", "scheme": "doi"},
+    {"identifier": "10.5281/zenodo.5866515", "relation": "references", "scheme": "doi"}
+  ]
+}
