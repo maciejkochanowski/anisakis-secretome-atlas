@@ -13,7 +13,9 @@ as a single-page browser, so that a reader can ask questions across annotations 
 proteins are also allergen-like, or which essential proteases have no predicted human interaction partner) and
 download the answer as a table or as FASTA.
 
-Open `index.html` in any browser. It is a single file with the data embedded and needs no server, no installation
+Online: https://maciejkochanowski.github.io/anisakis-secretome-atlas/
+
+Or open `index.html` in any browser. It is a single file with the data embedded and needs no server, no installation
 and no internet connection (links to external databases aside).
 
 ## What the browser does
